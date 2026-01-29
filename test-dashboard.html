@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard API Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent !important;
+            outline: none !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .endpoint-test {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .endpoint-test h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .endpoint-test .url {
+            background: #333;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .response {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .loading {
+            color: #667eea;
+            font-style: italic;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #27ae60;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px 5px;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #764ba2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Dashboard API - Live Test</h1>
+
+        <!-- Overview Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Revenue</h3>
+                <div class="value" id="totalRevenue">$0</div>
+                <div class="label">All time revenue</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="value" id="totalUsers">0</div>
+                <div class="label">Registered users</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Courses</h3>
+                <div class="value" id="totalCourses">0</div>
+                <div class="label">Active courses</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average Rating</h3>
+                <div class="value" id="avgRating">0.0 ⭐</div>
+                <div class="label">Across all courses</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section">
+            <h2>🔥 Quick Tests</h2>
+            <button onclick="loadAllData()">Load All Dashboard Data</button>
+            <button onclick="testEndpoint('stats')">Test Stats</button>
+            <button onclick="testEndpoint('popular-courses')">Test Popular Courses</button>
+            <button onclick="testEndpoint('sales-summary')">Test Sales Summary</button>
+            <button onclick="testEndpoint('category-stats')">Test Categories</button>
+        </div>
+
+        <!-- Popular Courses -->
+        <div class="section" id="popularCoursesSection" style="display:none;">
+            <h2>📚 Popular Courses</h2>
+            <table id="popularCoursesTable">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Students</th>
+                        <th>Rating</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody id="popularCoursesBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Sales Summary -->
+        <div class="section" id="salesSummarySection" style="display:none;">
+            <h2>💰 Sales Summary</h2>
+            <div class="stats-grid" id="salesStats"></div>
+        </div>
+
+        <!-- All Endpoints -->
+        <div class="section">
+            <h2>🧪 All Endpoints (9 Total)</h2>
+            
+            <div class="endpoint-test">
+                <h4>1. Dashboard Stats</h4>
+                <div class="url">GET /api/dashboard/stats</div>
+                <div class="response" id="response-stats">Click "Test Stats" to load...</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>2. Revenue Analytics</h4>
+                <div class="url">GET /api/dashboard/revenue?period=monthly</div>
+                <div class="response" id="response-revenue">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>3. Popular Courses</h4>
+                <div class="url">GET /api/dashboard/popular-courses?limit=5</div>
+                <div class="response" id="response-popular">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>4. Recent Orders</h4>
+                <div class="url">GET /api/dashboard/recent-orders?limit=10</div>
+                <div class="response" id="response-orders">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>5. User Growth</h4>
+                <div class="url">GET /api/dashboard/user-growth?period=monthly</div>
+                <div class="response" id="response-growth">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>6. Category Stats</h4>
+                <div class="url">GET /api/dashboard/category-stats</div>
+                <div class="response" id="response-categories">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>7. Top Instructors</h4>
+                <div class="url">GET /api/dashboard/top-instructors?limit=10</div>
+                <div class="response" id="response-instructors">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>8. Recent Reviews</h4>
+                <div class="url">GET /api/dashboard/recent-reviews?limit=10</div>
+                <div class="response" id="response-reviews">Not tested yet</div>
+            </div>
+
+            <div class="endpoint-test">
+                <h4>9. Sales Summary</h4>
+                <div class="url">GET /api/dashboard/sales-summary</div>
+                <div class="response" id="response-sales">Not tested yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api/dashboard';
+
+        async function fetchAPI(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE}/${endpoint}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching ${endpoint}:`, error);
+                return { success: false, error: error.message };
+            }
+        }
+
+        async function testEndpoint(name) {
+            const elementId = `response-${name}`;
+            const element = document.getElementById(elementId);
+            
+            if (element) {
+                element.innerHTML = '<span class="loading">Loading...</span>';
+                const data = await fetchAPI(name);
+                element.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+
+            // Load specific visualizations
+            if (name === 'stats') {
+                loadStats();
+            } else if (name === 'popular-courses') {
+                loadPopularCourses();
+            } else if (name === 'sales-summary') {
+                loadSalesSummary();
+            }
+        }
+
+        async function loadStats() {
+            const data = await fetchAPI('stats');
+            if (data.success) {
+                const { overview } = data.data;
+                document.getElementById('totalRevenue').textContent = `$${overview.totalRevenue.toLocaleString()}`;
+                document.getElementById('totalUsers').textContent = overview.totalUsers.toLocaleString();
+                document.getElementById('totalCourses').textContent = overview.totalCourses.toLocaleString();
+                document.getElementById('avgRating').textContent = `${overview.averageRating.toFixed(1)} ⭐`;
+            }
+        }
+
+        async function loadPopularCourses() {
+            const data = await fetchAPI('popular-courses?limit=5');
+            if (data.success) {
+                const tbody = document.getElementById('popularCoursesBody');
+                tbody.innerHTML = data.data.map(course => `
+                    <tr>
+                        <td>${course.title}</td>
+                        <td>${course.students?.toLocaleString() || 0}</td>
+                        <td>${course.rating?.toFixed(1) || 'N/A'} ⭐</td>
+                        <td>$${course.price}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('popularCoursesSection').style.display = 'block';
+            }
+        }
+
+        async function loadSalesSummary() {
+            const data = await fetchAPI('sales-summary');
+            if (data.success) {
+                const { today, yesterday, thisWeek, thisMonth } = data.data;
+                const salesStats = document.getElementById('salesStats');
+                salesStats.innerHTML = `
+                    <div class="stat-card">
+                        <h3>Today</h3>
+                        <div class="value">$${today.revenue.toLocaleString()}</div>
+                        <div class="label">${today.orders} orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Yesterday</h3>
+                        <div class="value">$${yesterday.revenue.toLocaleString()}</div>
+                        <div class="label">${yesterday.orders} orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>This Week</h3>
+                        <div class="value">$${thisWeek.revenue.toLocaleString()}</div>
+                        <div class="label">${thisWeek.orders} orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>This Month</h3>
+                        <div class="value">$${thisMonth.revenue.toLocaleString()}</div>
+                        <div class="label">${thisMonth.orders} orders</div>
+                    </div>
+                `;
+                document.getElementById('salesSummarySection').style.display = 'block';
+            }
+        }
+
+        async function loadAllData() {
+            // Test all endpoints
+            const endpoints = [
+                'stats', 'revenue', 'popular-courses', 'recent-orders',
+                'user-growth', 'category-stats', 'top-instructors',
+                'recent-reviews', 'sales-summary'
+            ];
+
+            for (const endpoint of endpoints) {
+                await testEndpoint(endpoint);
+            }
+        }
+
+        // Load stats on page load
+        window.addEventListener('load', () => {
+            loadStats();
+            loadPopularCourses();
+            loadSalesSummary();
+        });
+    </script>
+</body>
+</html>

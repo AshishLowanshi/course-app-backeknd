@@ -58,6 +58,17 @@ A **production-ready RESTful API** for your course learning platform with the fo
 - System-generated notifications
 - Notification types (info, success, warning, achievement)
 
+#### 8. **Dashboard & Analytics** ✅
+- Overall statistics (courses, users, revenue, enrollments)
+- Revenue analytics (daily, weekly, monthly)
+- User growth tracking
+- Popular courses ranking
+- Recent orders with user details
+- Category statistics
+- Top instructors performance
+- Recent reviews feed
+- Sales summary (today, week, month)
+
 ### 🗂️ Project Structure
 
 ```
@@ -72,7 +83,8 @@ backend/
 │   │   ├── wishlistController.ts    # Wishlist
 │   │   ├── reviewController.ts      # Reviews & ratings
 │   │   ├── orderController.ts       # Order processing
-│   │   └── notificationController.ts # Notifications
+│   │   ├── notificationController.ts # Notifications
+│   │   └── dashboardController.ts   # Dashboard & analytics
 │   ├── middleware/
 │   │   ├── auth.ts                  # JWT authentication
 │   │   └── errorHandler.ts          # Error handling
@@ -91,7 +103,8 @@ backend/
 │   │   ├── wishlistRoutes.ts
 │   │   ├── reviewRoutes.ts
 │   │   ├── orderRoutes.ts
-│   │   └── notificationRoutes.ts
+│   │   ├── notificationRoutes.ts
+│   │   └── dashboardRoutes.ts
 │   ├── utils/
 │   │   └── generateToken.ts         # JWT utilities
 │   ├── server.ts                    # Express app
@@ -119,7 +132,7 @@ backend/
 
 ### 📡 API Endpoints Summary
 
-**Total Endpoints:** 30+
+**Total Endpoints:** 39+
 
 | Category | Endpoints | Access |
 |----------|-----------|--------|
@@ -130,6 +143,7 @@ backend/
 | Reviews | 5 | Public/Private |
 | Orders | 4 | Private/Admin |
 | Notifications | 5 | Private/Admin |
+| Dashboard | 9 | Public/Admin |
 
 ### 🔐 Security Features
 
@@ -195,8 +209,10 @@ npm run seed     # Seed database with sample data
 
 1. **README.md** - Complete API documentation with examples
 2. **QUICKSTART.md** - Step-by-step setup guide
-3. **Course-App-API.postman_collection.json** - Postman collection for testing
-4. **.env.example** - Environment variables template
+3. **DASHBOARD_API.md** - Dashboard & Analytics API documentation
+4. **Course-App-API.postman_collection.json** - Main Postman collection for testing
+5. **Dashboard-API.postman_collection.json** - Dashboard Postman collection
+6. **.env.example** - Environment variables template
 
 ### 🔄 Integration with Angular Frontend
 
@@ -286,7 +302,7 @@ curl -X POST http://localhost:3000/api/auth/register \
 ## 🎉 Summary
 
 You now have a **complete, production-ready backend API** with:
-- ✅ 30+ endpoints
+- ✅ 39+ endpoints
 - ✅ 7 database models
 - ✅ JWT authentication
 - ✅ Role-based access
@@ -296,8 +312,9 @@ You now have a **complete, production-ready backend API** with:
 - ✅ Order processing
 - ✅ Reviews & ratings
 - ✅ Notifications system
+- ✅ Dashboard & analytics
 - ✅ Comprehensive documentation
-- ✅ Postman collection
+- ✅ Postman collections
 - ✅ Database seeding
 
 **Ready to connect with your Angular frontend and start building amazing features!** 🚀

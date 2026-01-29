@@ -12,6 +12,7 @@ import reviewRoutes from './routes/reviewRoutes';
 import orderRoutes from './routes/orderRoutes';
 import notificationRoutes from './routes/notificationRoutes';
 import faqRoutes from './routes/faqRoutes';
+import dashboardRoutes from './routes/dashboardRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -60,6 +61,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/faqs', faqRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // Welcome route
 app.get('/', (req, res) => {
@@ -75,7 +77,8 @@ app.get('/', (req, res) => {
             reviews: '/api/reviews',
             orders: '/api/orders',
             notifications: '/api/notifications',
-            faqs: '/api/faqs'
+            faqs: '/api/faqs',
+            dashboard: '/api/dashboard'
         }
     });
 });
